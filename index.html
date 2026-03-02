@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Find Your Format – Mood</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    margin: 0;
+    padding: 20px 16px 28px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: #f7f5f2;
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+  }
+
+  .card {
+    background: #fff;
+    border-radius: 20px;
+    padding: 32px 28px 28px;
+    max-width: 480px;
+    width: 100%;
+    box-shadow: 0 4px 24px rgba(27,58,47,0.09);
+  }
+
+  .badge {
+    display: inline-block;
+    background: #1B3A2F;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    border-radius: 100px;
+    padding: 4px 12px;
+    margin-bottom: 16px;
+  }
+
+  h1 {
+    font-size: 22px;
+    font-weight: 800;
+    color: #1B3A2F;
+    line-height: 1.25;
+    margin-bottom: 6px;
+  }
+
+  .subtitle {
+    font-size: 13px;
+    color: #7a8c85;
+    margin-bottom: 28px;
+    line-height: 1.5;
+  }
+
+  /* Progress */
+  .progress-wrap {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 24px;
+  }
+  .pip {
+    height: 4px;
+    border-radius: 100px;
+    flex: 1;
+    background: #e8e8e8;
+    transition: background 0.3s;
+  }
+  .pip.active { background: #1B3A2F; }
+  .pip.done   { background: #5a8a6a; }
+
+  /* Question */
+  .question-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #5a8a6a;
+    margin-bottom: 8px;
+  }
+  .question-text {
+    font-size: 17px;
+    font-weight: 700;
+    color: #1B3A2F;
+    margin-bottom: 18px;
+    line-height: 1.35;
+  }
+
+  /* Options */
+  .options { display: flex; flex-direction: column; gap: 10px; }
+
+  .option-btn {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: #f7f5f2;
+    border: 2px solid transparent;
+    border-radius: 12px;
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s, transform 0.15s;
+    text-align: left;
+    width: 100%;
+  }
+  .option-btn:hover { border-color: #1B3A2F; transform: translateY(-1px); }
+  .option-btn.selected { border-color: #1B3A2F; background: #eef4f0; }
+
+  .option-icon {
+    font-size: 22px;
+    flex-shrink: 0;
+    width: 36px;
+    text-align: center;
+  }
+  .option-main { font-size: 14px; font-weight: 700; color: #1B3A2F; }
+  .option-sub  { font-size: 12px; color: #7a8c85; margin-top: 2px; }
+
+  /* Result */
+  .result { display: none; text-align: center; }
+  .result-icon { font-size: 48px; margin-bottom: 12px; }
+  .result-tag {
+    display: inline-block;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 4px 14px;
+    margin-bottom: 12px;
+  }
+  .result-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: #1B3A2F;
+    margin-bottom: 10px;
+    line-height: 1.2;
+  }
+  .result-desc {
+    font-size: 14px;
+    color: #5b6b65;
+    line-height: 1.6;
+    margin-bottom: 24px;
+  }
+  .result-chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 24px; }
+  .chip {
+    background: #eef4f0;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #1B3A2F;
+    padding: 5px 12px;
+  }
+
+  .cta-btn {
+    display: block;
+    width: 100%;
+    background: #1B3A2F;
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 15px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.02em;
+    transition: background 0.2s, transform 0.15s;
+    text-decoration: none;
+    margin-bottom: 10px;
+  }
+  .cta-btn:hover { background: #254f40; transform: translateY(-1px); }
+
+  .restart-btn {
+    background: none;
+    border: none;
+    color: #7a8c85;
+    font-size: 13px;
+    cursor: pointer;
+    padding: 6px;
+    text-decoration: underline;
+    display: block;
+    margin: 0 auto;
+  }
+  .restart-btn:hover { color: #1B3A2F; }
+
+  /* Tincture = lavender, Edible = dusty pink, Both = sage */
+  .tag-tincture { background: #ede8f5; color: #5b3d8a; }
+  .tag-edible   { background: #f5e8ec; color: #8a3d55; }
+  .tag-both     { background: #e8f2ec; color: #1B3A2F; }
+
+  /* Animate in */
+  .fade-in { animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  @media (max-width: 380px) {
+    .card { padding: 24px 18px 22px; }
+    h1 { font-size: 19px; }
+  }
+</style>
+</head>
+<body>
+<div class="card" id="card">
+
+  <!-- Intro -->
+  <div id="intro" class="fade-in">
+    <div class="badge">Quick Quiz</div>
+    <h1>Tincture or Edible?<br>Find Your Format.</h1>
+    <p class="subtitle">3 quick questions. Get a personalized pick based on how you like to feel — and when.</p>
+    <button class="cta-btn" onclick="startQuiz()">Let's find out →</button>
+  </div>
+
+  <!-- Quiz -->
+  <div id="quiz" style="display:none;">
+    <div class="progress-wrap" id="progress"></div>
+    <div class="question-label" id="q-label"></div>
+    <div class="question-text" id="q-text"></div>
+    <div class="options" id="options"></div>
+  </div>
+
+  <!-- Result -->
+  <div class="result" id="result">
+    <div class="result-icon" id="r-icon"></div>
+    <div class="result-tag" id="r-tag"></div>
+    <div class="result-title" id="r-title"></div>
+    <p class="result-desc" id="r-desc"></p>
+    <div class="result-chips" id="r-chips"></div>
+    <button class="cta-btn" id="r-cta"></button>
+    <button class="restart-btn" onclick="restart()">Start over</button>
+  </div>
+
+</div>
+
+<script>
+  var questions = [
+    {
+      label: "Question 1 of 3",
+      text: "When do you want to feel the effects?",
+      options: [
+        { icon: "⚡", main: "Sooner the better", sub: "I want to feel it within 30 min", value: "fast" },
+        { icon: "🌙", main: "I can be patient", sub: "Slow build is totally fine with me", value: "slow" }
+      ]
+    },
+    {
+      label: "Question 2 of 3",
+      text: "How do you prefer to dose?",
+      options: [
+        { icon: "🎚️", main: "I like to dial it in precisely", sub: "More control = more confidence", value: "precise" },
+        { icon: "🍬", main: "Pre-portioned keeps it simple", sub: "I'd rather not measure anything", value: "simple" }
+      ]
+    },
+    {
+      label: "Question 3 of 3",
+      text: "How long do you want the experience to last?",
+      options: [
+        { icon: "⏱️", main: "A couple hours, then done", sub: "Clean fade, no lingering effects", value: "short" },
+        { icon: "🌊", main: "All night long", sub: "Sustained support through the night", value: "long" }
+      ]
+    }
+  ];
+
+  var results = {
+    tincture: {
+      icon: "💧",
+      tag: "Your Match: Tincture",
+      tagClass: "tag-tincture",
+      title: "You're a Tincture Person",
+      desc: "You want speed, precision, and control. Sublingual tinctures absorb directly into your bloodstream — no liver conversion, faster onset (15–45 min), and a clean fade in 2–4 hours. The graduated dropper lets you measure exactly what you want, every time.",
+      chips: ["Onset: 15–45 min", "Duration: 2–4 hrs", "Precise dosing", "Clearer-headed feel"],
+      cta: "Shop Mood Tinctures →",
+      href: "https://mood.com/shop/product-category/edibles/edible-extracts"
+    },
+    edible: {
+      icon: "🍬",
+      tag: "Your Match: Edibles",
+      tagClass: "tag-edible",
+      title: "You're an Edible Person",
+      desc: "You prefer simplicity and staying power. Edibles convert THC into 11-hydroxy-THC in the liver — a more potent compound that delivers a fuller body effect lasting 4–8 hours. Pop a gummy, no technique required.",
+      chips: ["Onset: 45–120 min", "Duration: 4–8 hrs", "Pre-portioned", "Deep body effect"],
+      cta: "Shop Mood Gummies →",
+      href: "https://mood.com/shop/product-category/gummies"
+    },
+    both: {
+      icon: "✨",
+      tag: "Your Match: Both",
+      tagClass: "tag-both",
+      title: "Use Both — Strategically",
+      desc: "You want the best of each world. Start with a tincture for fast onset, layer in an edible for sustained support through the night. It's a deliberate strategy: two formats, two overlapping windows, one intentional experience.",
+      chips: ["Fast + sustained", "Two-wave effect", "All-night coverage", "Full control"],
+      cta: "Shop Tinctures + Gummies →",
+      href: "https://mood.com/shop/product-category/edibles"
+    }
+  };
+
+  var answers = [];
+  var current = 0;
+
+  function startQuiz() {
+    document.getElementById('intro').style.display = 'none';
+    document.getElementById('quiz').style.display = 'block';
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    var q = questions[current];
+    var prog = document.getElementById('progress');
+    prog.innerHTML = '';
+    for (var i = 0; i < questions.length; i++) {
+      var pip = document.createElement('div');
+      pip.className = 'pip' + (i < current ? ' done' : i === current ? ' active' : '');
+      prog.appendChild(pip);
+    }
+
+    document.getElementById('q-label').textContent = q.label;
+    document.getElementById('q-text').textContent = q.text;
+
+    var opts = document.getElementById('options');
+    opts.innerHTML = '';
+    q.options.forEach(function(o, idx) {
+      var btn = document.createElement('button');
+      btn.className = 'option-btn';
+      btn.innerHTML =
+        '<span class="option-icon">' + o.icon + '</span>' +
+        '<span><div class="option-main">' + o.main + '</div><div class="option-sub">' + o.sub + '</div></span>';
+      btn.onclick = function() { pick(o.value, btn); };
+      opts.appendChild(btn);
+    });
+
+    document.getElementById('quiz').classList.remove('fade-in');
+    void document.getElementById('quiz').offsetWidth;
+    document.getElementById('quiz').classList.add('fade-in');
+  }
+
+  function pick(value, btn) {
+    var btns = document.querySelectorAll('.option-btn');
+    btns.forEach(function(b) { b.classList.remove('selected'); });
+    btn.classList.add('selected');
+
+    answers[current] = value;
+
+    setTimeout(function() {
+      current++;
+      if (current < questions.length) {
+        renderQuestion();
+      } else {
+        showResult();
+      }
+    }, 340);
+  }
+
+  function getResult() {
+    var a = answers;
+    // fast + short = tincture
+    // slow + long = edible
+    // fast + long = both, slow + short = tincture leaning
+    if (a[0] === 'fast' && a[2] === 'long') return 'both';
+    if (a[2] === 'long') return 'edible';
+    if (a[0] === 'slow' && a[1] === 'simple') return 'edible';
+    return 'tincture';
+  }
+
+  function showResult() {
+    document.getElementById('quiz').style.display = 'none';
+    var r = results[getResult()];
+    var el = document.getElementById('result');
+    el.style.display = 'block';
+    el.classList.remove('fade-in');
+    void el.offsetWidth;
+    el.classList.add('fade-in');
+
+    document.getElementById('r-icon').textContent = r.icon;
+    var tag = document.getElementById('r-tag');
+    tag.textContent = r.tag;
+    tag.className = 'result-tag ' + r.tagClass;
+    document.getElementById('r-title').textContent = r.title;
+    document.getElementById('r-desc').textContent = r.desc;
+
+    var chips = document.getElementById('r-chips');
+    chips.innerHTML = '';
+    r.chips.forEach(function(c) {
+      var span = document.createElement('span');
+      span.className = 'chip';
+      span.textContent = c;
+      chips.appendChild(span);
+    });
+
+    var cta = document.getElementById('r-cta');
+    cta.textContent = r.cta;
+    cta.onclick = function() { window.open(r.href, '_blank'); };
+  }
+
+  function restart() {
+    answers = [];
+    current = 0;
+    document.getElementById('result').style.display = 'none';
+    document.getElementById('intro').style.display = 'block';
+    document.getElementById('intro').classList.remove('fade-in');
+    void document.getElementById('intro').offsetWidth;
+    document.getElementById('intro').classList.add('fade-in');
+  }
+</script>
+</body>
+</html>
